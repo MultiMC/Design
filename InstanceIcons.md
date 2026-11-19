@@ -199,11 +199,29 @@ An icon has a source, and its key is the source and a name within it:
   count, as broken rather than icons? Their header is still read, and they're decoded once
   when drawn.
 
-### 4. One way to fit icons
+### 4. One way to fit icons (done 2026-11-19)
 
-`IconUtils::fitted` everywhere an instance icon is shown or written: the view and the panel
-(done), the picker, the dialogs' icon buttons, the console window, desktop shortcuts (#4960),
-and the game's `icon.png`, written centred in a 128×128 square: **#3820**.
+`IconUtils::fitted` everywhere an instance icon is shown or written:
+
+- The view, the panel (2026-11-17), and the picker (it draws with the view's delegate).
+- `IconUtils::fittedIcon` (`FittedIconEngine`, `launcher/icons/FittedIconEngine.{h,cpp}`): a
+  `QIcon` that draws fitted at any size asked for, for what draws a `QIcon` itself. The new and
+  copy instance dialogs' icon buttons, the console window's icon, the instance settings' page
+  icon, and the Change Icon menu entry. A 16 pixel icon now fills the dialogs' 80 pixel button,
+  sharp, where it stayed 16 pixels.
+- The game's `icon.png` (`IconList::saveIcon`): fitted in the middle of a transparent 128×128
+  square, so the Dock can't squash it: **#3820**. Checked offscreen: a 2:1 icon sits centred
+  with transparent bands, a 16 pixel one fills the square in sharp 8×8 blocks.
+- `fitted()`'s cache key now includes the pixel ratio: the same pixel size drawn at two ratios
+  shared one entry.
+- Desktop shortcuts show the instance's icon (**#4960**, 2026-11-19), not MultiMC's logo: the
+  Linux `.desktop` entry points at the game folder's `icon.png`, and Windows links at an
+  `icon.ico` beside it (links can't use PNG). Making a shortcut writes the file, so it's there
+  before the first launch; every launch rewrites `icon.png`, and `icon.ico` when it's there,
+  so a changed icon reaches shortcuts at the next launch. The instance folder, because a
+  shortcut names the instance by its folder anyway. Before, one logo file went into the icons
+  folder, where it showed in the picker as an icon of yours; shortcuts made then keep pointing
+  at it, so it stays.
 
 ### 5. The picker
 
@@ -236,7 +254,8 @@ Small, independent steps first, each useful alone:
 
 1. Lazy, capped loading (3): fixes the memory issues without changing any key. Done
    2026-11-19.
-2. Fitting everywhere, the game's `icon.png` square (4): #3820.
+2. Fitting everywhere, the game's `icon.png` square, shortcuts (4): #3820, #4960. Done
+   2026-11-19.
 3. Picker fixes that don't need namespaces: the right folder (#2845), extensions (#3702),
    default icon (#4368), rename (#2101).
 4. Namespaces for platforms and imports (1, 6), with migration decided.
