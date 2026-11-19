@@ -227,10 +227,27 @@ An icon has a source, and its key is the source and a name within it:
 
 - Groups: Default, Yours (and your folders), each icon pack, each platform. Collapsible, like
   the instance view's groups.
-- Set as default (check mark): **#4368, #2039**. Rename yours: **#2101** (instances using it
-  follow the new name). Add from a file or a URL: **#5117**.
-- Add copies into the icons folder that's actually set: **#2845**. Files get their real
-  extension from their content: **#3702**.
+- Set as default (check mark): **#4368, #2039**. Done 2026-11-19:
+  - The setting `DefaultInstanceIcon` holds an icon key; empty is MultiMC's logo, as before.
+  - The key `default` (instances without an icon of their own, new instances) shows that icon
+    while it exists, else the logo. Instances keep `default`, so they follow later changes;
+    imports still read `default` as "use the pack's icon", and exports carry `default`, shown
+    as the default of wherever they're imported.
+  - The picker: Set as Default, and the `status-good` badge on the current default (the
+    view's delegate draws badges a model gives in `InstanceViewRoles::BadgesRole`, through
+    `IconPickerModel`). An instance on `default` that's given the default icon in the picker
+    stays on `default`.
+- Rename yours: **#2101**. Done 2026-11-19: Rename Icon or F2 in the picker, in place; only
+  icons from the icons folder. Renames the file (extension kept); the instances using it and
+  `DefaultInstanceIcon` follow (`IconList::iconRenamed`). Refused: a name another icon has
+  (built-in ones included, so renaming can't make an override), and `.` (the key ends at the
+  first dot), `:` (kept for namespaces), and what Windows forbids in file names.
+- Add from a file or a URL: **#5117**.
+- Add copies into the icons folder that's actually set: **#2845** (done 2026-11-19: it copied
+  into a folder of the set folder's name under the data folder). Files get their real
+  extension from their content: **#3702** (done 2026-11-19: platform downloads are named
+  `<key>.<format>`, the format read from the file; one Qt can't read isn't installed, and a
+  key that already has a file keeps it).
 
 ### 6. Platform icons in one place
 
@@ -257,6 +274,6 @@ Small, independent steps first, each useful alone:
 2. Fitting everywhere, the game's `icon.png` square, shortcuts (4): #3820, #4960. Done
    2026-11-19.
 3. Picker fixes that don't need namespaces: the right folder (#2845), extensions (#3702),
-   default icon (#4368), rename (#2101).
+   default icon (#4368), rename (#2101). Done 2026-11-19.
 4. Namespaces for platforms and imports (1, 6), with migration decided.
 5. Icon packs and picker groups (2, 5).
