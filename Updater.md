@@ -302,6 +302,19 @@ the same mechanism.
   can still be used without raising the floor when they're reached at runtime instead of
   linked: following the system's dark mode needs `QStyleHints::colorScheme()` (6.5), which as
   a `Q_PROPERTY` can be read with `property("colorScheme")` and is simply missing before.
+- **The floor is Qt 6.8** (decided 2026-11-30): the Linux Qt 6 build is made in an image
+  based on Debian 13, the oldest stable distribution with Qt 6.8 (hopper's `lin64-qt6`
+  platform, Toolchains' `linux-x64-qt6`). Every user runs on their own system's Qt anyway,
+  so the floor only says which systems the build starts on. The glibc and libstdc++ the
+  build needs come with that image (measured: glibc 2.38, GLIBCXX 3.4.32); every
+  distribution with Qt 6.8 has at least those. APIs newer than 6.8 can only be used when
+  reached at run time, as described above.
+- **Qt built with `no_direct_extern_access`** (found 2026-11-30): some distributions build
+  Qt 6 this way (Arch does, Debian doesn't), and their loader then refuses an executable
+  that takes copies of Qt's exported data ("copy relocation against non-copyable protected
+  symbol"). Only such a Qt tells the application's build to avoid that, so a build made
+  against Debian's Qt didn't start on Arch's. The Launcher's build sets
+  `-mno-direct-extern-access` itself for Qt 6 on Linux; such a binary runs on both kinds.
 - **Both Qt versions in one codebase.** The Launcher then builds with Qt 5 and Qt 6 at once,
   and the expensive part is Qt 5.6 (the XP build), not Qt 5 as such: many of the Qt 6-ready
   replacements came late in Qt 5 (`Qt::SkipEmptyParts` and `Qt::endl` in 5.14,
